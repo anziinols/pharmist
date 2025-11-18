@@ -40,8 +40,16 @@ class AgencyFacility extends BaseController
         if ($authCheck) return $authCheck;
 
         $agencyId = $this->session->get('agency_id');
+        $facilityId = $this->session->get('facility_id');
         $agency = $this->agencyModel->find($agencyId);
-        $facilities = $this->facilityModel->getFacilitiesByAgency($agencyId);
+        
+        // If user is attached to a facility, only show that facility
+        if (!empty($facilityId)) {
+            $facility = $this->facilityModel->find($facilityId);
+            $facilities = $facility ? [$facility] : [];
+        } else {
+            $facilities = $this->facilityModel->getFacilitiesByAgency($agencyId);
+        }
 
         $data = [
             'title' => 'Facilities - Agency Portal',
