@@ -14,6 +14,7 @@ class UserModel extends Model
     protected $protectFields    = true;
     protected $allowedFields    = [
         'agency_id',
+        'facility_id',
         'email',
         'password',
         'first_name',
@@ -33,20 +34,24 @@ class UserModel extends Model
 
     // Validation
     protected $validationRules      = [
-        'agency_id'  => 'required|is_natural_no_zero',
-        'email'      => 'required|valid_email|max_length[255]|is_unique[users.email,id,{id}]',
-        'password'   => 'required|min_length[4]',
-        'first_name' => 'required|max_length[100]',
-        'last_name'  => 'required|max_length[100]',
-        'phone'      => 'permit_empty|max_length[20]',
-        'user_type'  => 'required|in_list[admin,doctor,pharmacist,management,staff]',
-        'status'     => 'required|in_list[active,inactive]',
+        'agency_id'   => 'required|is_natural_no_zero',
+        'facility_id' => 'permit_empty|is_natural_no_zero',
+        'email'       => 'required|valid_email|max_length[255]|is_unique[users.email,id,{id}]',
+        'password'    => 'required|min_length[4]',
+        'first_name'  => 'required|max_length[100]',
+        'last_name'   => 'required|max_length[100]',
+        'phone'       => 'permit_empty|max_length[20]',
+        'user_type'   => 'required|in_list[admin,doctor,pharmacist,management,staff]',
+        'status'      => 'required|in_list[active,inactive]',
     ];
     
     protected $validationMessages   = [
         'agency_id' => [
-            'required' => 'Agency is required',
+            'required'           => 'Agency is required',
             'is_natural_no_zero' => 'Please select a valid agency',
+        ],
+        'facility_id' => [
+            'is_natural_no_zero' => 'Please select a valid facility',
         ],
         'email' => [
             'required'     => 'Email is required',
@@ -142,8 +147,9 @@ class UserModel extends Model
      */
     public function getUsersWithAgency()
     {
-        return $this->select('users.*, agency.name as agency_name, agency.agency_code')
+        return $this->select('users.*, agency.name as agency_name, agency.agency_code, facility.name as facility_name')
                     ->join('agency', 'agency.id = users.agency_id', 'left')
+                    ->join('facility', 'facility.id = users.facility_id', 'left')
                     ->orderBy('users.created_at', 'DESC')
                     ->findAll();
     }
@@ -153,8 +159,9 @@ class UserModel extends Model
      */
     public function getUserWithAgency(int $userId)
     {
-        return $this->select('users.*, agency.name as agency_name, agency.agency_code')
+        return $this->select('users.*, agency.name as agency_name, agency.agency_code, facility.name as facility_name')
                     ->join('agency', 'agency.id = users.agency_id', 'left')
+                    ->join('facility', 'facility.id = users.facility_id', 'left')
                     ->where('users.id', $userId)
                     ->first();
     }
@@ -180,10 +187,19 @@ class UserModel extends Model
      */
     public function getAdminUsers()
     {
-        return $this->select('users.*, agency.name as agency_name, agency.agency_code')
+        return $this->select('users.*, agency.name as agency_name, agency.agency_code, facility.name as facility_name')
                     ->join('agency', 'agency.id = users.agency_id', 'left')
+                    ->join('facility', 'facility.id = users.facility_id', 'left')
                     ->where('users.user_type', 'admin')
                     ->orderBy('users.created_at', 'DESC')
                     ->findAll();
+    }
+
+    /**
+     * Get users by facility
+     */
+    public function getUsersByFacility(int $facilityId)
+    {
+        return $this->where('facility_id', $facilityId)->findAll();
     }
 }

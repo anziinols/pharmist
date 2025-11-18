@@ -4,17 +4,20 @@ namespace App\Controllers;
 
 use App\Models\UserModel;
 use App\Models\AgencyModel;
+use App\Models\FacilityModel;
 
 class AgencyUser extends BaseController
 {
     protected $userModel;
     protected $agencyModel;
+    protected $facilityModel;
     protected $session;
 
     public function __construct()
     {
         $this->userModel = new UserModel();
         $this->agencyModel = new AgencyModel();
+        $this->facilityModel = new FacilityModel();
         $this->session = \Config\Services::session();
     }
 
@@ -44,7 +47,14 @@ class AgencyUser extends BaseController
         if ($authCheck) return $authCheck;
 
         $agencyId = $this->session->get('agency_id');
-        $users = $this->userModel->getUsersByAgency($agencyId);
+        
+        // Get users with facility information
+        $users = $this->userModel->select('users.*, facility.name as facility_name')
+                    ->join('facility', 'facility.id = users.facility_id', 'left')
+                    ->where('users.agency_id', $agencyId)
+                    ->orderBy('users.created_at', 'DESC')
+                    ->findAll();
+        
         $agency = $this->agencyModel->find($agencyId);
 
         $data = [
@@ -79,6 +89,9 @@ class AgencyUser extends BaseController
 
         $agencyId = $this->session->get('agency_id');
         $agency = $this->agencyModel->find($agencyId);
+        $facilities = $this->facilityModel->where('agency_id', $agencyId)
+                                         ->where('status', 'active')
+                                         ->findAll();
 
         $data = [
             'title' => 'Create User - Agency Portal',
@@ -96,6 +109,7 @@ class AgencyUser extends BaseController
                 'agency_code' => $agency['agency_code'],
                 'logo' => $agency['logo'],
             ],
+            'facilities' => $facilities,
             'validation' => \Config\Services::validation()
         ];
 
@@ -110,29 +124,47 @@ class AgencyUser extends BaseController
         $authCheck = $this->checkAuth();
         if ($authCheck) return $authCheck;
 
+        $userType = $this->request->getPost('user_type');
+        
+        // Facility is required for all users except admin and management
+        $facilityRule = in_array($userType, ['admin', 'management']) 
+                        ? 'permit_empty|is_natural_no_zero' 
+                        : 'required|is_natural_no_zero';
+
         $rules = [
-            'email'      => 'required|valid_email|is_unique[users.email]',
-            'password'   => 'required|min_length[4]',
-            'first_name' => 'required|max_length[100]',
-            'last_name'  => 'required|max_length[100]',
-            'phone'      => 'permit_empty|max_length[20]',
-            'user_type'  => 'required|in_list[admin,doctor,pharmacist,management,staff]',
-            'status'     => 'required|in_list[active,inactive]',
+            'email'       => 'required|valid_email|is_unique[users.email]',
+            'password'    => 'required|min_length[4]',
+            'first_name'  => 'required|max_length[100]',
+            'last_name'   => 'required|max_length[100]',
+            'phone'       => 'permit_empty|max_length[20]',
+            'user_type'   => 'required|in_list[admin,doctor,pharmacist,management,staff]',
+            'status'      => 'required|in_list[active,inactive]',
+            'facility_id' => $facilityRule,
         ];
 
-        if (!$this->validate($rules)) {
+        $messages = [
+            'facility_id' => [
+                'required'           => 'Facility is required for this user type',
+                'is_natural_no_zero' => 'Please select a valid facility',
+            ],
+        ];
+
+        if (!$this->validate($rules, $messages)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
+        $facilityId = $this->request->getPost('facility_id');
+        
         $userData = [
-            'agency_id'  => $this->session->get('agency_id'),
-            'email'      => $this->request->getPost('email'),
-            'password'   => $this->request->getPost('password'),
-            'first_name' => $this->request->getPost('first_name'),
-            'last_name'  => $this->request->getPost('last_name'),
-            'phone'      => $this->request->getPost('phone'),
-            'user_type'  => $this->request->getPost('user_type'),
-            'status'     => $this->request->getPost('status'),
+            'agency_id'   => $this->session->get('agency_id'),
+            'facility_id' => !empty($facilityId) ? $facilityId : null,
+            'email'       => $this->request->getPost('email'),
+            'password'    => $this->request->getPost('password'),
+            'first_name'  => $this->request->getPost('first_name'),
+            'last_name'   => $this->request->getPost('last_name'),
+            'phone'       => $this->request->getPost('phone'),
+            'user_type'   => $userType,
+            'status'      => $this->request->getPost('status'),
         ];
 
         if ($this->userModel->insert($userData)) {
@@ -151,7 +183,13 @@ class AgencyUser extends BaseController
         if ($authCheck) return $authCheck;
 
         $agencyId = $this->session->get('agency_id');
-        $userData = $this->userModel->find($id);
+        
+        // Get user with facility information
+        $userData = $this->userModel->select('users.*, facility.name as facility_name')
+                        ->join('facility', 'facility.id = users.facility_id', 'left')
+                        ->where('users.id', $id)
+                        ->first();
+        
         $agency = $this->agencyModel->find($agencyId);
         
         if (!$userData || $userData['agency_id'] != $agencyId) {
@@ -196,6 +234,10 @@ class AgencyUser extends BaseController
             return redirect()->to('/agency/users')->with('error', 'User not found');
         }
 
+        $facilities = $this->facilityModel->where('agency_id', $agencyId)
+                                         ->where('status', 'active')
+                                         ->findAll();
+
         $data = [
             'title' => 'Edit User - Agency Portal',
             'active_menu' => 'users',
@@ -213,6 +255,7 @@ class AgencyUser extends BaseController
                 'logo' => $agency['logo'],
             ],
             'user_data' => $userData,
+            'facilities' => $facilities,
             'validation' => \Config\Services::validation()
         ];
 
@@ -234,13 +277,28 @@ class AgencyUser extends BaseController
             return redirect()->to('/agency/users')->with('error', 'User not found');
         }
 
+        $userType = $this->request->getPost('user_type');
+        
+        // Facility is required for all users except admin and management
+        $facilityRule = in_array($userType, ['admin', 'management']) 
+                        ? 'permit_empty|is_natural_no_zero' 
+                        : 'required|is_natural_no_zero';
+
         $rules = [
-            'email'      => "required|valid_email|is_unique[users.email,id,{$id}]",
-            'first_name' => 'required|max_length[100]',
-            'last_name'  => 'required|max_length[100]',
-            'phone'      => 'permit_empty|max_length[20]',
-            'user_type'  => 'required|in_list[admin,doctor,pharmacist,management,staff]',
-            'status'     => 'required|in_list[active,inactive]',
+            'email'       => "required|valid_email|is_unique[users.email,id,{$id}]",
+            'first_name'  => 'required|max_length[100]',
+            'last_name'   => 'required|max_length[100]',
+            'phone'       => 'permit_empty|max_length[20]',
+            'user_type'   => 'required|in_list[admin,doctor,pharmacist,management,staff]',
+            'status'      => 'required|in_list[active,inactive]',
+            'facility_id' => $facilityRule,
+        ];
+
+        $messages = [
+            'facility_id' => [
+                'required'           => 'Facility is required for this user type',
+                'is_natural_no_zero' => 'Please select a valid facility',
+            ],
         ];
 
         // Only validate password if provided
@@ -249,17 +307,20 @@ class AgencyUser extends BaseController
             $rules['password'] = 'min_length[4]';
         }
 
-        if (!$this->validate($rules)) {
+        if (!$this->validate($rules, $messages)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
+        $facilityId = $this->request->getPost('facility_id');
+
         $updateData = [
-            'email'      => $this->request->getPost('email'),
-            'first_name' => $this->request->getPost('first_name'),
-            'last_name'  => $this->request->getPost('last_name'),
-            'phone'      => $this->request->getPost('phone'),
-            'user_type'  => $this->request->getPost('user_type'),
-            'status'     => $this->request->getPost('status'),
+            'facility_id' => !empty($facilityId) ? $facilityId : null,
+            'email'       => $this->request->getPost('email'),
+            'first_name'  => $this->request->getPost('first_name'),
+            'last_name'   => $this->request->getPost('last_name'),
+            'phone'       => $this->request->getPost('phone'),
+            'user_type'   => $userType,
+            'status'      => $this->request->getPost('status'),
         ];
 
         // Only update password if provided

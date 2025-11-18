@@ -33,6 +33,7 @@ $this->section('content');
                             <th>Name</th>
                             <th>Email</th>
                             <th>User Type</th>
+                            <th>Facility</th>
                             <th>Phone</th>
                             <th>Status</th>
                             <th>Created</th>
@@ -78,6 +79,13 @@ $this->section('content');
                                         <?= ucfirst(esc($user_item['user_type'])) ?>
                                     </span>
                                 </td>
+                                <td>
+                                    <?php if (!empty($user_item['facility_name'])): ?>
+                                        <small><?= esc($user_item['facility_name']) ?></small>
+                                    <?php else: ?>
+                                        <span class="text-muted"><small>-</small></span>
+                                    <?php endif; ?>
+                                </td>
                                 <td><?= esc($user_item['phone'] ?? '-') ?></td>
                                 <td>
                                     <?php if ($user_item['status'] == 'active'): ?>
@@ -122,7 +130,7 @@ $this->section('content');
 $(document).ready(function() {
     $('#usersTable').DataTable({
         responsive: true,
-        order: [[5, 'desc']],
+        order: [[6, 'desc']],
         pageLength: 25,
         language: {
             search: "_INPUT_",

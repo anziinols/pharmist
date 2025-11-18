@@ -130,15 +130,42 @@ $this->section('content');
                         </div>
                     </div>
 
+                    <div class="mb-3" id="facility_field">
+                        <label for="facility_id" class="form-label">
+                            <span id="facility_label">Facility</span>
+                            <span id="facility_required_indicator" class="text-danger">*</span>
+                        </label>
+                        <select class="form-select <?= $validation->hasError('facility_id') ? 'is-invalid' : '' ?>" 
+                                id="facility_id" 
+                                name="facility_id">
+                            <option value="">Select Facility</option>
+                            <?php if (!empty($facilities)): ?>
+                                <?php foreach ($facilities as $facility): ?>
+                                    <option value="<?= $facility['id'] ?>" <?= old('facility_id') == $facility['id'] ? 'selected' : '' ?>>
+                                        <?= esc($facility['name']) ?> (<?= esc($facility['facility_code']) ?>)
+                                    </option>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </select>
+                        <small class="text-muted" id="facility_help_text">
+                            All users except administrators and management must be attached to a facility.
+                        </small>
+                        <?php if ($validation->hasError('facility_id')): ?>
+                            <div class="invalid-feedback">
+                                <?= $validation->getError('facility_id') ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
                     <div class="alert alert-info">
                         <i class="bi bi-info-circle me-2"></i>
                         <small>
                             <strong>User Type Descriptions:</strong><br>
-                            <strong>Administrator:</strong> Full access to manage users, facilities, and settings<br>
-                            <strong>Doctor:</strong> View-only access to inventory<br>
-                            <strong>Pharmacist:</strong> Manage orders and dispensary<br>
-                            <strong>Management:</strong> View multi-facility reports and analytics<br>
-                            <strong>Staff:</strong> Limited data entry access
+                            <strong>Administrator:</strong> Full access to manage users, facilities, and settings (Facility optional)<br>
+                            <strong>Doctor:</strong> View-only access to inventory (Requires facility assignment)<br>
+                            <strong>Pharmacist:</strong> Manage orders and dispensary (Requires facility assignment)<br>
+                            <strong>Management:</strong> View multi-facility reports and analytics (Facility optional)<br>
+                            <strong>Staff:</strong> Limited data entry access (Requires facility assignment)
                         </small>
                     </div>
 
@@ -156,5 +183,41 @@ $this->section('content');
     </div>
 </div>
 
+<?php $this->endSection(); ?>
+
+<?php $this->section('extra_js'); ?>
+<script>
+$(document).ready(function() {
+    // Function to toggle facility field based on user type
+    function toggleFacilityField() {
+        var userType = $('#user_type').val();
+        var facilityFieldContainer = $('#facility_field');
+        var facilityField = $('#facility_id');
+        
+        if (userType === 'admin' || userType === 'management') {
+            // Hide facility field for admin and management
+            facilityFieldContainer.hide();
+            facilityField.removeAttr('required');
+            facilityField.val(''); // Clear selection
+        } else if (userType !== '') {
+            // Show and require facility for other user types
+            facilityFieldContainer.show();
+            facilityField.attr('required', 'required');
+        } else {
+            // No user type selected - hide field
+            facilityFieldContainer.hide();
+            facilityField.removeAttr('required');
+        }
+    }
+    
+    // Initialize on page load
+    toggleFacilityField();
+    
+    // Toggle when user type changes
+    $('#user_type').on('change', function() {
+        toggleFacilityField();
+    });
+});
+</script>
 <?php $this->endSection(); ?>
 

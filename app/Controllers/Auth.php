@@ -55,7 +55,7 @@ class Auth extends BaseController
             return redirect()->to('/')->withInput()->with('error', 'Your account is inactive. Please contact your administrator.');
         }
 
-        // Get user with agency details
+        // Get user with agency and facility details
         $userWithAgency = $this->userModel->getUserWithAgency($user['id']);
 
         // Update last login
@@ -72,6 +72,8 @@ class Auth extends BaseController
             'agency_name' => $userWithAgency['agency_name'] ?? '',
             'agency_code' => $userWithAgency['agency_code'] ?? '',
             'agency_logo' => $userWithAgency['agency_logo'] ?? '',
+            'facility_id' => $user['facility_id'] ?? null,
+            'facility_name' => $userWithAgency['facility_name'] ?? null,
             'logged_in' => true
         ];
 

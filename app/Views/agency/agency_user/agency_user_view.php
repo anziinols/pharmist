@@ -86,6 +86,17 @@ $this->section('content');
                 </div>
 
                 <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <p class="info-label">Assigned Facility</p>
+                        <?php if (!empty($user_data['facility_name'])): ?>
+                            <p class="fw-bold"><?= esc($user_data['facility_name']) ?></p>
+                        <?php else: ?>
+                            <p class="fw-bold text-muted">Not assigned to any facility</p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="row">
                     <div class="col-md-6 mb-3">
                         <p class="info-label">Created At</p>
                         <p class="fw-bold"><?= date('F d, Y \a\t h:i A', strtotime($user_data['created_at'])) ?></p>
