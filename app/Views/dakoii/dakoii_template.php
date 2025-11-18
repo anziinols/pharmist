@@ -252,6 +252,12 @@
             <a href="<?= base_url('dakoii/permissions') ?>" class="<?= ($active_menu ?? '') == 'permissions' ? 'active' : '' ?>">
                 <i class="bi bi-shield-lock"></i> Permissions
             </a>
+            <a href="<?= base_url('dakoii/pharmaceutical-categories') ?>" class="<?= ($active_menu ?? '') == 'pharmaceutical-categories' ? 'active' : '' ?>">
+                <i class="bi bi-tags"></i> Pharmaceutical Categories
+            </a>
+            <a href="<?= base_url('dakoii/pharmaceuticals') ?>" class="<?= ($active_menu ?? '') == 'pharmaceuticals' ? 'active' : '' ?>">
+                <i class="bi bi-capsule"></i> Pharmaceuticals
+            </a>
             <a href="#">
                 <i class="bi bi-gear"></i> System Settings
             </a>

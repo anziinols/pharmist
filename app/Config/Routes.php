@@ -32,6 +32,15 @@ $routes->group('agency', function($routes) {
     $routes->get('facilities/edit/(:num)', 'AgencyFacility::edit/$1');
     $routes->post('facilities/update/(:num)', 'AgencyFacility::update/$1');
     $routes->delete('facilities/delete/(:num)', 'AgencyFacility::delete/$1');
+    
+    // Order Management Routes
+    $routes->get('orders', 'AgencyOrder::index');
+    $routes->get('orders/create', 'AgencyOrder::create');
+    $routes->post('orders/store', 'AgencyOrder::store');
+    $routes->get('orders/view/(:num)', 'AgencyOrder::show/$1');
+    $routes->get('orders/edit/(:num)', 'AgencyOrder::edit/$1');
+    $routes->post('orders/update/(:num)', 'AgencyOrder::update/$1');
+    $routes->delete('orders/delete/(:num)', 'AgencyOrder::delete/$1');
 });
 
 // Dakoii Portal Routes (Super Admin)
@@ -73,4 +82,22 @@ $routes->group('dakoii', function($routes) {
     $routes->get('permissions/edit/(:num)', 'DakoiiPermission::edit/$1');
     $routes->post('permissions/update/(:num)', 'DakoiiPermission::update/$1');
     $routes->delete('permissions/delete/(:num)', 'DakoiiPermission::delete/$1');
+    
+    // Pharmaceutical Category Routes
+    $routes->get('pharmaceutical-categories', 'DakoiiPharmaceuticalCategory::index');
+    $routes->get('pharmaceutical-categories/create', 'DakoiiPharmaceuticalCategory::create');
+    $routes->post('pharmaceutical-categories/store', 'DakoiiPharmaceuticalCategory::store');
+    $routes->get('pharmaceutical-categories/view/(:num)', 'DakoiiPharmaceuticalCategory::show/$1');
+    $routes->get('pharmaceutical-categories/edit/(:num)', 'DakoiiPharmaceuticalCategory::edit/$1');
+    $routes->post('pharmaceutical-categories/update/(:num)', 'DakoiiPharmaceuticalCategory::update/$1');
+    $routes->delete('pharmaceutical-categories/delete/(:num)', 'DakoiiPharmaceuticalCategory::delete/$1');
+    
+    // Pharmaceutical Routes
+    $routes->get('pharmaceuticals', 'DakoiiPharmaceutical::index');
+    $routes->get('pharmaceuticals/create', 'DakoiiPharmaceutical::create');
+    $routes->post('pharmaceuticals/store', 'DakoiiPharmaceutical::store');
+    $routes->get('pharmaceuticals/view/(:num)', 'DakoiiPharmaceutical::show/$1');
+    $routes->get('pharmaceuticals/edit/(:num)', 'DakoiiPharmaceutical::edit/$1');
+    $routes->post('pharmaceuticals/update/(:num)', 'DakoiiPharmaceutical::update/$1');
+    $routes->delete('pharmaceuticals/delete/(:num)', 'DakoiiPharmaceutical::delete/$1');
 });

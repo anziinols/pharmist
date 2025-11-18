@@ -428,7 +428,7 @@
                 <a href="#" class="<?= ($active_menu ?? '') == 'inventory' ? 'active' : '' ?>">
                     <i class="bi bi-box-seam"></i> Inventory
                 </a>
-                <a href="#" class="<?= ($active_menu ?? '') == 'orders' ? 'active' : '' ?>">
+                <a href="<?= base_url('agency/orders') ?>" class="<?= ($active_menu ?? '') == 'orders' ? 'active' : '' ?>">
                     <i class="bi bi-cart"></i> Orders
                 </a>
                 <a href="#" class="<?= ($active_menu ?? '') == 'dispensary' ? 'active' : '' ?>">
@@ -468,6 +468,14 @@
             </div>
 
             <div class="user-menu">
+                <?php if (!empty(session()->get('facility_name'))): ?>
+                    <div class="facility-badge me-3 d-none d-md-block">
+                        <span class="badge bg-success" style="font-size: 0.875rem; padding: 0.5rem 0.75rem;">
+                            <i class="bi bi-hospital me-1"></i>
+                            <?= esc(session()->get('facility_name')) ?>
+                        </span>
+                    </div>
+                <?php endif; ?>
                 <div class="dropdown">
                     <button class="btn btn-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
                         <div class="user-avatar d-inline-flex">
@@ -479,6 +487,11 @@
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li class="dropdown-header">
                             <strong><?= esc($user['email']) ?></strong>
+                            <?php if (!empty(session()->get('facility_name'))): ?>
+                                <div class="text-muted mt-1" style="font-size: 0.8rem;">
+                                    <i class="bi bi-hospital"></i> <?= esc(session()->get('facility_name')) ?>
+                                </div>
+                            <?php endif; ?>
                         </li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
