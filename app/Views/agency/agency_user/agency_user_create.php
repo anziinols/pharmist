@@ -1,0 +1,160 @@
+<?php
+$this->extend('agency/agency_template');
+$this->section('content');
+?>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-person-plus text-primary me-2"></i>
+                    Create New User
+                </h5>
+            </div>
+            <div class="card-body">
+                <form action="<?= base_url('agency/users/store') ?>" method="post" id="createUserForm">
+                    <?= csrf_field() ?>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="first_name" class="form-label required-field">First Name</label>
+                            <input type="text" 
+                                   class="form-control <?= $validation->hasError('first_name') ? 'is-invalid' : '' ?>" 
+                                   id="first_name" 
+                                   name="first_name" 
+                                   value="<?= old('first_name') ?>" 
+                                   required>
+                            <?php if ($validation->hasError('first_name')): ?>
+                                <div class="invalid-feedback">
+                                    <?= $validation->getError('first_name') ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="last_name" class="form-label required-field">Last Name</label>
+                            <input type="text" 
+                                   class="form-control <?= $validation->hasError('last_name') ? 'is-invalid' : '' ?>" 
+                                   id="last_name" 
+                                   name="last_name" 
+                                   value="<?= old('last_name') ?>" 
+                                   required>
+                            <?php if ($validation->hasError('last_name')): ?>
+                                <div class="invalid-feedback">
+                                    <?= $validation->getError('last_name') ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label required-field">Email Address</label>
+                        <input type="email" 
+                               class="form-control <?= $validation->hasError('email') ? 'is-invalid' : '' ?>" 
+                               id="email" 
+                               name="email" 
+                               value="<?= old('email') ?>" 
+                               required>
+                        <?php if ($validation->hasError('email')): ?>
+                            <div class="invalid-feedback">
+                                <?= $validation->getError('email') ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label required-field">Password</label>
+                        <input type="password" 
+                               class="form-control <?= $validation->hasError('password') ? 'is-invalid' : '' ?>" 
+                               id="password" 
+                               name="password" 
+                               required>
+                        <small class="text-muted">Minimum 4 characters</small>
+                        <?php if ($validation->hasError('password')): ?>
+                            <div class="invalid-feedback">
+                                <?= $validation->getError('password') ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <input type="text" 
+                               class="form-control <?= $validation->hasError('phone') ? 'is-invalid' : '' ?>" 
+                               id="phone" 
+                               name="phone" 
+                               value="<?= old('phone') ?>">
+                        <?php if ($validation->hasError('phone')): ?>
+                            <div class="invalid-feedback">
+                                <?= $validation->getError('phone') ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="user_type" class="form-label required-field">User Type</label>
+                            <select class="form-select <?= $validation->hasError('user_type') ? 'is-invalid' : '' ?>" 
+                                    id="user_type" 
+                                    name="user_type" 
+                                    required>
+                                <option value="">Select User Type</option>
+                                <option value="admin" <?= old('user_type') == 'admin' ? 'selected' : '' ?>>Administrator</option>
+                                <option value="doctor" <?= old('user_type') == 'doctor' ? 'selected' : '' ?>>Doctor</option>
+                                <option value="pharmacist" <?= old('user_type') == 'pharmacist' ? 'selected' : '' ?>>Pharmacist</option>
+                                <option value="management" <?= old('user_type') == 'management' ? 'selected' : '' ?>>Management</option>
+                                <option value="staff" <?= old('user_type') == 'staff' ? 'selected' : '' ?>>Staff</option>
+                            </select>
+                            <?php if ($validation->hasError('user_type')): ?>
+                                <div class="invalid-feedback">
+                                    <?= $validation->getError('user_type') ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="status" class="form-label required-field">Status</label>
+                            <select class="form-select <?= $validation->hasError('status') ? 'is-invalid' : '' ?>" 
+                                    id="status" 
+                                    name="status" 
+                                    required>
+                                <option value="active" <?= old('status') == 'active' || old('status') === null ? 'selected' : '' ?>>Active</option>
+                                <option value="inactive" <?= old('status') == 'inactive' ? 'selected' : '' ?>>Inactive</option>
+                            </select>
+                            <?php if ($validation->hasError('status')): ?>
+                                <div class="invalid-feedback">
+                                    <?= $validation->getError('status') ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <small>
+                            <strong>User Type Descriptions:</strong><br>
+                            <strong>Administrator:</strong> Full access to manage users, facilities, and settings<br>
+                            <strong>Doctor:</strong> View-only access to inventory<br>
+                            <strong>Pharmacist:</strong> Manage orders and dispensary<br>
+                            <strong>Management:</strong> View multi-facility reports and analytics<br>
+                            <strong>Staff:</strong> Limited data entry access
+                        </small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="<?= base_url('agency/users') ?>" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Back
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-2"></i>Create User
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php $this->endSection(); ?>
+
